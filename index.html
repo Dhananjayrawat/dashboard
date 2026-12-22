@@ -570,7 +570,7 @@
               activeList.push(prod);
             }
             const prod = activeMap.get(productKey);
-            prod.colours.push({ name: colour, isMto: status === 'mto' });
+            prod.colours.push({ name: colour, isMto: status === 'mto', photoUrl: photoUrl });
             if (!prod.photoUrl && photoUrl) prod.photoUrl = photoUrl;
             activeColourCount++;
           } else if (status === 'discontinued') {
@@ -586,7 +586,7 @@
               discontinuedList.push(prod);
             }
             const prod = discontinuedMap.get(productKey);
-            prod.colours.push({ name: colour, isMto: false });
+            prod.colours.push({ name: colour, isMto: false, photoUrl: photoUrl });
             if (!prod.photoUrl && photoUrl) prod.photoUrl = photoUrl;
             discontinuedColourCount++;
           } else {
@@ -703,15 +703,21 @@
           const isCollapsed = state.collapsedCategories.has(`${state.activeTab}::${cat}`);
           const rowsHtml = items.map(p => {
             const decision = getDecision(state.activeTab, p.name);
+            const selectedColour = getSelectedColour(state.activeTab, p.name);
+            const matchedColour = selectedColour !== 'All colours'
+              ? p.colours.find(c => c.name === selectedColour && c.photoUrl)
+              : null;
+            const displayPhotoUrl = matchedColour ? matchedColour.photoUrl : p.photoUrl;
+
             const borderClass = decision === 'Keep'
               ? 'border-l-4 border-l-emerald-500 border-y-slate-800 border-r-slate-800 bg-emerald-950/10'
               : decision === 'Drop'
                 ? 'border-l-4 border-l-rose-500 border-y-slate-800 border-r-slate-800 bg-rose-950/10'
                 : 'border-l-4 border-l-transparent border-y-slate-800 border-r-slate-800 bg-slate-900/60';
 
-            const imgHtml = p.photoUrl
-              ? `<button type="button" class="lightbox-trigger shrink-0 w-14 h-14 rounded-xl overflow-hidden bg-slate-800 border border-slate-700 hover:border-indigo-400 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500" data-url="${escapeHtml(p.photoUrl)}" data-name="${escapeHtml(p.name)}" title="Click to enlarge">
-                   <img src="${escapeHtml(p.photoUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            const imgHtml = displayPhotoUrl
+              ? `<button type="button" class="lightbox-trigger shrink-0 w-14 h-14 rounded-xl overflow-hidden bg-slate-800 border border-slate-700 hover:border-indigo-400 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500" data-url="${escapeHtml(displayPhotoUrl)}" data-name="${escapeHtml(p.name)}" title="Click to enlarge">
+                   <img src="${escapeHtml(displayPhotoUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
                    <div style="display:none;" class="w-full h-full items-center justify-center bg-slate-800 text-slate-400 text-xs font-bold">${escapeHtml(getInitials(p.name))}</div>
                  </button>`
               : `<div class="shrink-0 w-14 h-14 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400 text-xs font-bold select-none" title="No photo URL">${escapeHtml(getInitials(p.name))}</div>`;
@@ -723,7 +729,6 @@
               return `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700">${escapeHtml(c.name)}${mtoBadge}</span>`;
             }).join('');
 
-            const selectedColour = getSelectedColour(state.activeTab, p.name);
             const colourOptionsHtml = `<option value="All colours" ${selectedColour === 'All colours' ? 'selected' : ''}>All colours</option>` +
               p.colours.map(c => {
                 const label = (state.activeTab === 'active' && c.isMto) ? `${c.name} (MTO)` : c.name;
@@ -909,6 +914,7 @@
         const colourSelect = e.target.closest('.colour-select');
         if (colourSelect) {
           setSelectedColour(state.activeTab, colourSelect.dataset.product, colourSelect.value);
+          render();
           return;
         }
         const select = e.target.closest('.decision-select');
