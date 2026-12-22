@@ -1,77 +1,69 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Product Range Dashboard</title>
-  <!-- Tailwind CSS via CDN -->
+  <title>Product Range Review Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-        },
-      },
-    };
-  </script>
-  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    /* Custom scrollbar for dark theme */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
-    ::-webkit-scrollbar-track {
-      background: #0f172a;
+    /* Smooth collapse transition feel */
+    .category-chevron {
+      transition: transform 0.2s ease;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 4px;
+    .category-collapsed .category-chevron {
+      transform: rotate(-90deg);
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #475569;
+    /* Custom scrollbar for clean tables on mobile */
+    .table-scroll::-webkit-scrollbar {
+      height: 6px;
     }
-    .accordion-content {
-      transition: max-height 0.25s ease-out;
+    .table-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-indigo-500 selection:text-white">
+<body class="bg-slate-50 text-slate-900 min-h-screen">
 
-  <!-- Top Header -->
-  <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur border-b border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+  <!-- Main Wrapper -->
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+
+    <!-- Header -->
+    <header class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-5 mb-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
-          <div class="flex items-center gap-3 flex-wrap">
-            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Product Range Dashboard</h1>
-            <span id="unknown-status-badge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-              <span id="unknown-status-text">0 unknown status</span>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Product Range Review</h1>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs sm:text-sm text-slate-500">
+            <span id="last-synced-text">Not synced yet</span>
+            <span class="hidden sm:inline text-slate-300">&bull;</span>
+            <span id="sync-status-pill" class="inline-flex items-center gap-1.5 font-medium text-slate-600">
+              <span class="w-2 h-2 rounded-full bg-slate-300" id="sync-dot"></span>
+              <span id="sync-status-label">Idle</span>
+            </span>
+            <span class="hidden sm:inline text-slate-300">&bull;</span>
+            <span id="unknown-status-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
+              Unknown status: <strong id="unknown-status-count" class="ml-1">0</strong>
             </span>
           </div>
-          <p class="text-xs text-slate-400 mt-1 flex items-center gap-2 flex-wrap">
-            <span id="sync-status">Connecting to Google Sheet…</span>
-            <span class="text-slate-600">•</span>
-            <span id="last-synced">Never synced</span>
-          </p>
         </div>
 
-        <div class="flex items-center gap-2 flex-wrap">
-          <button id="btn-sync" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white text-sm font-medium transition shadow-sm cursor-pointer disabled:opacity-50">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="sync-now-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-900 text-white hover:bg-slate-800 active:bg-slate-950 transition shadow-sm cursor-pointer">
             <svg id="sync-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
             Sync now
           </button>
-          <button id="btn-settings" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium border border-slate-700 transition cursor-pointer">
+          <button id="open-settings-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -80,120 +72,91 @@
           </button>
         </div>
       </div>
-    </div>
-  </header>
 
-  <!-- Main Content -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
-    <!-- Error Banner (Missing Headers / Fetch Errors) -->
-    <div id="error-banner" class="hidden rounded-xl bg-red-950/80 border border-red-700/80 p-4 text-red-200 shadow-lg" role="alert">
-      <div class="flex items-start gap-3">
-        <svg class="w-5 h-5 text-red-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      <!-- Error / Missing Header Banner -->
+      <div id="error-banner" class="hidden mt-4 rounded-xl bg-red-50 border border-red-200 p-3.5 text-sm text-red-800 flex items-start gap-2.5">
+        <svg class="w-5 h-5 text-red-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
         </svg>
-        <div class="flex-1 text-sm">
-          <p id="error-title" class="font-semibold text-red-100">Error loading sheet</p>
-          <p id="error-message" class="mt-1 text-red-200/90"></p>
-        </div>
-        <button id="btn-dismiss-error" type="button" class="text-red-300 hover:text-white p-1 rounded-lg hover:bg-red-900/50 transition" aria-label="Dismiss error">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+        <div id="error-banner-text" class="leading-relaxed"></div>
       </div>
+    </header>
+
+    <!-- Tabs -->
+    <div class="flex flex-wrap items-center gap-2 mb-4" role="tablist">
+      <button id="tab-active-btn" role="tab" aria-selected="true" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold transition border shadow-sm cursor-pointer bg-slate-900 text-white border-slate-900">
+        Active &amp; MTO (0 products, 0 colours)
+      </button>
+      <button id="tab-disc-btn" role="tab" aria-selected="false" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold transition border cursor-pointer bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+        Discontinued (0 products, 0 colours)
+      </button>
     </div>
 
-    <!-- Tabs Navigation -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-      <nav class="flex gap-2 overflow-x-auto pb-1 sm:pb-0" aria-label="Product Tabs">
-        <button id="tab-active" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap cursor-pointer bg-indigo-600 text-white shadow-sm">
-          Active &amp; MTO (0 products, 0 colours)
-        </button>
-        <button id="tab-discontinued" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap cursor-pointer bg-slate-900 text-slate-400 hover:text-slate-200 hover:bg-slate-800 border border-slate-800">
-          Discontinued (0 products, 0 colours)
-        </button>
-      </nav>
+    <!-- Controls Bar for Active Tab -->
+    <section class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 mb-4 space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
 
-      <!-- Export Actions -->
-      <div class="flex items-center gap-2 flex-wrap">
-        <button id="btn-export-csv" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition cursor-pointer">
-          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          Download decisions (CSV)
-        </button>
-        <button id="btn-copy-tsv" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition cursor-pointer">
-          <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-          </svg>
-          Copy to clipboard
-        </button>
-      </div>
-    </div>
+        <!-- Decision Counts & Filter Pills -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 mr-2 text-xs sm:text-sm font-medium">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">Keep: <strong id="count-keep">0</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-200">Drop: <strong id="count-drop">0</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">Not decided: <strong id="count-undecided">0</strong></span>
+          </div>
 
-    <!-- Note about local storage -->
-    <p class="text-xs text-slate-400 -mt-3">
-      Decisions are saved only in this browser. Download them to keep a copy.
-    </p>
-
-    <!-- Tab Controls: Decision Counts, Filter, Search -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
-      <!-- Counts -->
-      <div class="lg:col-span-4 flex items-center gap-3 flex-wrap">
-        <div class="px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-medium">
-          Keep: <span id="count-keep" class="font-bold text-emerald-200 ml-0.5">0</span>
+          <div class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-0.5" id="decision-filter-group">
+            <button type="button" data-filter="All" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-white text-slate-900 shadow-sm">All</button>
+            <button type="button" data-filter="Keep" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900">Keep</button>
+            <button type="button" data-filter="Drop" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900">Drop</button>
+            <button type="button" data-filter="Not decided" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900">Not decided</button>
+          </div>
         </div>
-        <div class="px-3 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-medium">
-          Drop: <span id="count-drop" class="font-bold text-rose-200 ml-0.5">0</span>
-        </div>
-        <div class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-xs font-medium">
-          Not decided: <span id="count-undecided" class="font-bold text-white ml-0.5">0</span>
+
+        <!-- Search & Export Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative flex-1 sm:flex-none sm:w-64">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+            <input id="search-input" type="search" placeholder="Search product or colour..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900 bg-white" />
+          </div>
+
+          <button id="download-csv-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Download decisions (CSV)
+          </button>
+
+          <button id="copy-tsv-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span id="copy-tsv-label">Copy to clipboard</span>
+          </button>
         </div>
       </div>
 
-      <!-- Filter Pills -->
-      <div class="lg:col-span-4 flex items-center gap-1.5 flex-wrap">
-        <span class="text-xs text-slate-400 mr-1">Filter:</span>
-        <button data-filter="all" type="button" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer bg-indigo-600 text-white">All</button>
-        <button data-filter="Keep" type="button" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700">Keep</button>
-        <button data-filter="Drop" type="button" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700">Drop</button>
-        <button data-filter="Select" type="button" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700">Not decided</button>
+      <p class="text-xs text-slate-500">
+        Decisions are saved only in this browser. Download them to keep a copy.
+      </p>
+    </section>
+
+    <!-- Category Sections Container -->
+    <main id="categories-container" class="space-y-4">
+      <div class="bg-white border border-slate-200 rounded-2xl p-10 text-center text-slate-500 text-sm">
+        Loading data from Google Sheet...
       </div>
+    </main>
 
-      <!-- Search Box -->
-      <div class="lg:col-span-4 relative">
-        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-        </svg>
-        <input id="search-input" type="search" placeholder="Search product name or colour…" class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
-      </div>
-    </div>
-
-    <!-- Product Categories Container -->
-    <div id="categories-container" class="space-y-4">
-      <div class="text-center py-16 text-slate-400 bg-slate-900/40 rounded-2xl border border-slate-800/80">
-        <svg class="w-8 h-8 animate-spin mx-auto text-indigo-500 mb-3" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-        </svg>
-        <p class="text-sm font-medium">Loading live data from Google Sheets…</p>
-      </div>
-    </div>
-
-  </main>
-
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-slate-100 text-sm font-medium shadow-2xl flex items-center gap-2">
-    <span id="toast-message"></span>
   </div>
 
   <!-- Settings Modal -->
-  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-bold text-white">Sheet Settings</h2>
-        <button id="btn-close-settings" type="button" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition cursor-pointer">
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg p-5 sm:p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold text-slate-900">Sheet Settings</h2>
+        <button id="close-settings-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -202,137 +165,162 @@
 
       <form id="settings-form" class="space-y-4">
         <div>
-          <label for="input-sheet-url" class="block text-sm font-medium text-slate-300 mb-1.5">Google Sheet URL or ID</label>
-          <input id="input-sheet-url" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="https://docs.google.com/spreadsheets/d/..." />
+          <label for="setting-sheet-url" class="block text-sm font-medium text-slate-700 mb-1">Google Sheet URL or ID</label>
+          <input id="setting-sheet-url" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" placeholder="https://docs.google.com/spreadsheets/d/..." />
           <p class="text-xs text-slate-500 mt-1">Must be shared as "Anyone with the link can view".</p>
         </div>
-
         <div>
-          <label for="input-sheet-tab" class="block text-sm font-medium text-slate-300 mb-1.5">Tab name <span class="text-slate-500 font-normal">(optional, defaults to first tab)</span></label>
-          <input id="input-sheet-tab" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="e.g. Sheet1" />
+          <label for="setting-tab-name" class="block text-sm font-medium text-slate-700 mb-1">Tab name (optional)</label>
+          <input id="setting-tab-name" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" placeholder="Leave blank to use the first tab" />
         </div>
-
         <div class="flex items-center justify-end gap-2 pt-2">
-          <button id="btn-cancel-settings" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition cursor-pointer">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition cursor-pointer">Save &amp; Sync</button>
+          <button id="cancel-settings-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 cursor-pointer">Save &amp; Sync</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Image Lightbox Modal -->
-  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
-    <div class="relative max-w-4xl w-full flex flex-col items-center">
-      <button id="btn-close-lightbox" type="button" class="absolute -top-12 right-0 text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700 p-2 rounded-full transition cursor-pointer" aria-label="Close image">
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs">
+    <div class="relative max-w-3xl w-full flex flex-col items-center">
+      <button id="close-lightbox-btn" type="button" class="absolute -top-11 right-0 p-2 rounded-full bg-white/10 text-white hover:bg-white/20 cursor-pointer" aria-label="Close preview">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
         </svg>
       </button>
-      <img id="lightbox-img" src="" alt="Product preview" class="max-h-[80vh] w-auto rounded-2xl border border-slate-700 shadow-2xl object-contain bg-slate-900" />
-      <p id="lightbox-caption" class="mt-3 text-sm font-medium text-slate-200 text-center"></p>
+      <img id="lightbox-img" src="" alt="" class="max-h-[80vh] w-auto rounded-2xl shadow-2xl bg-white object-contain" />
+      <p id="lightbox-caption" class="mt-3 text-sm font-medium text-white text-center"></p>
     </div>
   </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg"></div>
 
   <script>
     (function () {
       'use strict';
 
-      // Default Configuration
-      const DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1MSJsb7pgNTzzfviAemk7P50h1GKV2NnnApu0b-9i8-k/edit?usp=sharing';
+      // Default configuration
       const DEFAULT_SHEET_ID = '1MSJsb7pgNTzzfviAemk7P50h1GKV2NnnApu0b-9i8-k';
-      const REQUIRED_HEADERS = [
-        'SKU',
-        'Product',
-        'Colourway',
-        'Category',
-        'Photo URL',
-        'MTO/Active'
-      ];
+      const DEFAULT_TAB_NAME = '2027 Range and Buy';
+      const SETTINGS_KEY = 'product_range_review_settings_v1';
       const AUTO_REFRESH_MS = 60000;
 
-      // Safe localStorage wrapper
-      const safeStorage = {
-        get(key) {
-          try {
-            return window.localStorage.getItem(key);
-          } catch (e) {
-            return null;
-          }
-        },
-        set(key, value) {
-          try {
-            window.localStorage.setItem(key, value);
-          } catch (e) {
-            // Silently ignore if storage is blocked
-          }
+      // Required column headers (matched case-insensitive & trimmed)
+      const REQUIRED_HEADERS = [
+        'Product / collection',
+        'Colourway',
+        'Category',
+        'MTO/Active',
+        'Photo URL'
+      ];
+
+      // Tab definitions
+      const TAB_ACTIVE = 'Active & MTO';
+      const TAB_DISC = 'Discontinued';
+
+      // App state
+      let settings = {
+        sheetInput: DEFAULT_SHEET_ID,
+        tabName: DEFAULT_TAB_NAME
+      };
+      let activeTab = TAB_ACTIVE;
+      let decisionFilter = 'All';
+      let searchQuery = '';
+      let collapsedCategories = new Set();
+
+      // Parsed data cache (persisted in memory if subsequent sync fails)
+      let parsedData = {
+        [TAB_ACTIVE]: [], // Array of { key, name, category, colours: [{ name, status, photoUrl }], photoUrl }
+        [TAB_DISC]: [],
+        unknownStatusCount: 0,
+        hasLoadedOnce: false
+      };
+
+      let autoRefreshTimer = null;
+      let toastTimer = null;
+      let isSyncing = false;
+
+      // --- Safe localStorage helpers ---
+      function safeGetStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (err) {
+          return null;
         }
-      };
-
-      // Application State
-      const state = {
-        sheetUrl: safeStorage.get('prd_sheet_url') || DEFAULT_SHEET_URL,
-        sheetTab: safeStorage.get('prd_sheet_tab') || '',
-        activeTab: 'active', // 'active' or 'discontinued'
-        filter: 'all',       // 'all' | 'Keep' | 'Drop' | 'Select'
-        search: '',
-        data: {
-          active: [],       // Array of product objects
-          discontinued: [], // Array of product objects
-          activeColourCount: 0,
-          discontinuedColourCount: 0,
-          unknownStatusCount: 0
-        },
-        hasLoadedOnce: false,
-        collapsedCategories: new Set(),
-        refreshTimer: null
-      };
-
-      // DOM Elements
-      const el = {
-        errorBanner: document.getElementById('error-banner'),
-        errorTitle: document.getElementById('error-title'),
-        errorMessage: document.getElementById('error-message'),
-        btnDismissError: document.getElementById('btn-dismiss-error'),
-        unknownBadge: document.getElementById('unknown-status-badge'),
-        unknownText: document.getElementById('unknown-status-text'),
-        syncStatus: document.getElementById('sync-status'),
-        lastSynced: document.getElementById('last-synced'),
-        btnSync: document.getElementById('btn-sync'),
-        syncIcon: document.getElementById('sync-icon'),
-        btnSettings: document.getElementById('btn-settings'),
-        tabActive: document.getElementById('tab-active'),
-        tabDiscontinued: document.getElementById('tab-discontinued'),
-        btnExportCsv: document.getElementById('btn-export-csv'),
-        btnCopyTsv: document.getElementById('btn-copy-tsv'),
-        countKeep: document.getElementById('count-keep'),
-        countDrop: document.getElementById('count-drop'),
-        countUndecided: document.getElementById('count-undecided'),
-        searchInput: document.getElementById('search-input'),
-        categoriesContainer: document.getElementById('categories-container'),
-        toast: document.getElementById('toast'),
-        toastMessage: document.getElementById('toast-message'),
-        settingsModal: document.getElementById('settings-modal'),
-        settingsForm: document.getElementById('settings-form'),
-        inputSheetUrl: document.getElementById('input-sheet-url'),
-        inputSheetTab: document.getElementById('input-sheet-tab'),
-        btnCloseSettings: document.getElementById('btn-close-settings'),
-        btnCancelSettings: document.getElementById('btn-cancel-settings'),
-        lightboxModal: document.getElementById('lightbox-modal'),
-        lightboxImg: document.getElementById('lightbox-img'),
-        lightboxCaption: document.getElementById('lightbox-caption'),
-        btnCloseLightbox: document.getElementById('btn-close-lightbox')
-      };
-
-      // Extract Sheet ID from URL or raw ID
-      function extractSheetId(input) {
-        if (!input) return DEFAULT_SHEET_ID;
-        const trimmed = input.trim();
-        const match = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-        return match ? match[1] : trimmed;
       }
 
-      // Clean product name per rules:
-      // replace line breaks and " | " with a single space, trim, collapse repeated spaces
+      function safeSetStorage(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function loadSettings() {
+        const raw = safeGetStorage(SETTINGS_KEY);
+        if (!raw) return;
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.sheetInput === 'string' && parsed.sheetInput.trim()) {
+            const loadedSheet = parsed.sheetInput.trim();
+            // Migrate away from the previous default sheet ID to the newly requested sheet
+            if (extractSheetId(loadedSheet) !== '1qMr8Mp-si0I4Ve8NZqwDpvtPz_IDOz5KvY0OI0xh3Ec') {
+              settings.sheetInput = loadedSheet;
+              if (parsed && typeof parsed.tabName === 'string') {
+                settings.tabName = parsed.tabName.trim();
+              }
+            }
+          }
+        } catch (err) {
+          // Ignore malformed settings
+        }
+      }
+
+      function saveSettings() {
+        safeSetStorage(SETTINGS_KEY, JSON.stringify(settings));
+      }
+
+      function decisionKey(tabName, cleanedProductName) {
+        return `prr_decision::${tabName}::${cleanedProductName.toLowerCase()}`;
+      }
+
+      function getDecision(tabName, cleanedProductName) {
+        const val = safeGetStorage(decisionKey(tabName, cleanedProductName));
+        if (val === 'Keep' || val === 'Drop') return val;
+        return 'Select';
+      }
+
+      function setDecision(tabName, cleanedProductName, value) {
+        const normalized = (value === 'Keep' || value === 'Drop') ? value : 'Select';
+        safeSetStorage(decisionKey(tabName, cleanedProductName), normalized);
+      }
+
+      // --- String & URL Helpers ---
+      function extractSheetId(input) {
+        const trimmed = (input || '').trim();
+        const match = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+        if (match && match[1]) return match[1];
+        return trimmed;
+      }
+
+      // Convert Google Drive share links into direct embeddable image URLs
+      function normalizePhotoUrl(rawUrl) {
+        const url = (rawUrl || '').trim();
+        if (!url) return '';
+        const driveMatch =
+          url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) ||
+          url.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/) ||
+          url.match(/drive\.google\.com\/uc\?(?:.*&)?id=([a-zA-Z0-9_-]+)/);
+        if (driveMatch && driveMatch[1]) {
+          return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w800`;
+        }
+        return url;
+      }
+
       function cleanProductName(raw) {
         if (raw === null || raw === undefined) return '';
         return String(raw)
@@ -342,65 +330,19 @@
           .trim();
       }
 
-      // Helper for product initials
       function getInitials(name) {
         const parts = name.split(/\s+/).filter(Boolean);
         if (parts.length === 0) return '?';
-        if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
         return (parts[0][0] + parts[1][0]).toUpperCase();
       }
 
-      // Decision storage key: made from tab name and cleaned product name
-      function getDecisionKey(tabKey, productName) {
-        const tabLabel = tabKey === 'active' ? 'Active & MTO' : 'Discontinued';
-        return `prd_decision::${tabLabel}::${productName}`;
+      function cellToString(cell) {
+        if (!cell) return '';
+        if (cell.v === null || cell.v === undefined) return cell.f ? String(cell.f) : '';
+        return String(cell.v);
       }
 
-      function getSelectedColourKey(tabKey, productName) {
-        const tabLabel = tabKey === 'active' ? 'Active & MTO' : 'Discontinued';
-        return `prd_colour::${tabLabel}::${productName}`;
-      }
-
-      function getSelectedColour(tabKey, productName) {
-        return safeStorage.get(getSelectedColourKey(tabKey, productName)) || 'All colours';
-      }
-
-      function setSelectedColour(tabKey, productName, colour) {
-        safeStorage.set(getSelectedColourKey(tabKey, productName), colour);
-      }
-
-      function getDecision(tabKey, productName) {
-        const val = safeStorage.get(getDecisionKey(tabKey, productName));
-        return (val === 'Keep' || val === 'Drop') ? val : 'Select';
-      }
-
-      function setDecision(tabKey, productName, decision) {
-        safeStorage.set(getDecisionKey(tabKey, productName), decision);
-      }
-
-      // Show toast notification
-      let toastTimeout = null;
-      function showToast(msg) {
-        el.toastMessage.textContent = msg;
-        el.toast.classList.remove('hidden');
-        clearTimeout(toastTimeout);
-        toastTimeout = setTimeout(() => {
-          el.toast.classList.add('hidden');
-        }, 3000);
-      }
-
-      // Error Banner controls
-      function showError(title, message) {
-        el.errorTitle.textContent = title;
-        el.errorMessage.textContent = message;
-        el.errorBanner.classList.remove('hidden');
-      }
-
-      function hideError() {
-        el.errorBanner.classList.add('hidden');
-      }
-
-      // Safe HTML escaping
       function escapeHtml(str) {
         return String(str)
           .replace(/&/g, '&amp;')
@@ -410,571 +352,687 @@
           .replace(/'/g, '&#39;');
       }
 
-      // Extract cell string from GViz cell object
-      function getCellValue(row, colIndex) {
-        if (!row || !row.c || colIndex < 0 || colIndex >= row.c.length) return '';
-        const cell = row.c[colIndex];
-        if (!cell) return '';
-        if (cell.f !== undefined && cell.f !== null) return String(cell.f);
-        if (cell.v !== undefined && cell.v !== null) return String(cell.v);
-        return '';
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 2400);
       }
 
-      // Fetch sheet via JSONP
-      function fetchSheetData() {
-        const sheetId = extractSheetId(state.sheetUrl);
-        const callbackName = 'gvizCallback_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-        const params = new URLSearchParams({
-          range: 'A1:Z',
-          tqx: `responseHandler:${callbackName}`
-        });
-        if (state.sheetTab.trim()) {
-          params.set('sheet', state.sheetTab.trim());
+      function showError(htmlMessage) {
+        const banner = document.getElementById('error-banner');
+        const text = document.getElementById('error-banner-text');
+        text.innerHTML = htmlMessage;
+        banner.classList.remove('hidden');
+      }
+
+      function clearError() {
+        const banner = document.getElementById('error-banner');
+        banner.classList.add('hidden');
+        document.getElementById('error-banner-text').innerHTML = '';
+      }
+
+      function setSyncStatus(state, label) {
+        const dot = document.getElementById('sync-dot');
+        const text = document.getElementById('sync-status-label');
+        const icon = document.getElementById('sync-icon');
+        text.textContent = label;
+        dot.className = 'w-2 h-2 rounded-full';
+        if (state === 'loading') {
+          dot.classList.add('bg-blue-500', 'animate-pulse');
+          icon.classList.add('animate-spin');
+        } else if (state === 'ok') {
+          dot.classList.add('bg-emerald-500');
+          icon.classList.remove('animate-spin');
+        } else if (state === 'error') {
+          dot.classList.add('bg-red-500');
+          icon.classList.remove('animate-spin');
+        } else {
+          dot.classList.add('bg-slate-300');
+          icon.classList.remove('animate-spin');
         }
-        const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?${params.toString()}`;
+      }
 
-        el.syncStatus.textContent = 'Syncing…';
-        el.btnSync.disabled = true;
-        el.syncIcon.classList.add('animate-spin');
+      // --- Google Visualization JSONP Fetch ---
+      function fetchSheetJSONP() {
+        if (isSyncing) return;
+        const sheetId = extractSheetId(settings.sheetInput);
+        if (!sheetId) {
+          showError('Please configure a valid Google Sheet URL or ID in Settings.');
+          return;
+        }
 
-        return new Promise((resolve, reject) => {
-          const script = document.createElement('script');
-          let settled = false;
+        isSyncing = true;
+        setSyncStatus('loading', 'Syncing...');
 
-          const cleanup = () => {
-            if (script.parentNode) script.parentNode.removeChild(script);
-            try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
-          };
+        const callbackName = 'gvizCallback_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const script = document.createElement('script');
+        let settled = false;
 
-          const timeoutId = setTimeout(() => {
-            if (settled) return;
-            settled = true;
-            cleanup();
-            reject(new Error('Request timed out. Check your internet connection and sheet sharing settings.'));
-          }, 15000);
+        const timeoutId = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          isSyncing = false;
+          setSyncStatus('error', 'Sync failed');
+          showError(
+            'Could not read the Google Sheet (request timed out). Check that the sheet is shared as <strong>"Anyone with the link can view"</strong> and the tab name is valid.' +
+            (parsedData.hasLoadedOnce ? ' Showing last successfully loaded data.' : '')
+          );
+          if (!parsedData.hasLoadedOnce) render();
+        }, 15000);
 
-          window[callbackName] = function (response) {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timeoutId);
-            cleanup();
+        function cleanup() {
+          clearTimeout(timeoutId);
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try {
+            delete window[callbackName];
+          } catch (err) {
+            window[callbackName] = undefined;
+          }
+        }
+
+        window[callbackName] = function (response) {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          isSyncing = false;
+
+          try {
             if (!response || response.status === 'error') {
               const errMsg = response && response.errors && response.errors[0]
-                ? response.errors[0].detailed_message || response.errors[0].message
-                : 'Google Visualization returned an error.';
-              reject(new Error(errMsg));
-              return;
+                ? (response.errors[0].detailed_message || response.errors[0].message)
+                : 'Unknown sheet error.';
+              throw new Error(errMsg);
             }
-            resolve(response);
-          };
+            handleGvizResponse(response);
+          } catch (err) {
+            setSyncStatus('error', 'Sync failed');
+            showError(
+              `Error reading Google Sheet: <strong>${escapeHtml(err.message)}</strong>.` +
+              (parsedData.hasLoadedOnce ? ' Showing last successfully loaded data.' : '')
+            );
+            if (!parsedData.hasLoadedOnce) render();
+          }
+        };
 
-          script.onerror = function () {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timeoutId);
-            cleanup();
-            reject(new Error('Could not reach the Google Sheet. Ensure the link is correct and shared as "Anyone with the link can view".'));
-          };
+        script.onerror = function () {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          isSyncing = false;
+          setSyncStatus('error', 'Sync failed');
+          showError(
+            'Failed to load the Google Sheet script endpoint. Check your internet connection, Sheet ID, and sharing settings.' +
+            (parsedData.hasLoadedOnce ? ' Showing last successfully loaded data.' : '')
+          );
+          if (!parsedData.hasLoadedOnce) render();
+        };
 
-          script.src = url;
-          document.head.appendChild(script);
-        });
+        let url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?range=A1:Z&headers=0&tqx=responseHandler:${callbackName}`;
+        if (settings.tabName && settings.tabName.trim()) {
+          url += `&sheet=${encodeURIComponent(settings.tabName.trim())}`;
+        }
+        script.src = url;
+        document.body.appendChild(script);
       }
 
-      // Process GViz response strictly treating Row 1 (first returned row) as headers
-      function processGvizResponse(response) {
-        const table = response.table;
-        if (!table || !table.rows || table.rows.length === 0) {
-          throw new Error('The sheet range A1:Z returned no rows.');
+      // --- Strict Row-1 Header Parsing ---
+      function handleGvizResponse(response) {
+        const table = response && response.table;
+        if (!table || !Array.isArray(table.rows) || table.rows.length === 0) {
+          throw new Error('The sheet returned no rows starting at A1:Z.');
         }
 
-        // First returned row (row 1 in the sheet) MUST be treated as headers
+        // First returned row MUST be treated as headers (row 1). Do not rely on automatic header detection.
         const headerRow = table.rows[0];
-        const colCount = headerRow && headerRow.c ? headerRow.c.length : 0;
-        const headerMap = {};
+        const headerCells = (headerRow && Array.isArray(headerRow.c)) ? headerRow.c : [];
 
-        for (let i = 0; i < colCount; i++) {
-          const rawHeader = getCellValue(headerRow, i).trim().toLowerCase();
-          if (rawHeader && headerMap[rawHeader] === undefined) {
-            headerMap[rawHeader] = i;
+        // Build map of trimmed lowercase header -> column index
+        const headerIndexMap = {};
+        headerCells.forEach((cell, idx) => {
+          const text = cellToString(cell).trim().toLowerCase();
+          if (text && !(text in headerIndexMap)) {
+            headerIndexMap[text] = idx;
           }
+        });
+
+        // Validate all required headers
+        const missingHeaders = REQUIRED_HEADERS.filter(
+          (req) => !(req.trim().toLowerCase() in headerIndexMap)
+        );
+
+        if (missingHeaders.length > 0) {
+          setSyncStatus('error', 'Missing headers');
+          const missingList = missingHeaders.map((h) => `<strong>"${escapeHtml(h)}"</strong>`).join(', ');
+          const foundList = headerCells
+            .map((cell) => cellToString(cell).trim())
+            .filter(Boolean)
+            .map((h) => escapeHtml(h))
+            .join(', ');
+          showError(
+            `Missing required column header${missingHeaders.length > 1 ? 's' : ''} in row 1: ${missingList}. Please add or fix the header${missingHeaders.length > 1 ? 's' : ''} in row 1. Columns are never guessed.` +
+            (foundList ? `<br><span class="text-xs opacity-90">Found in row 1: ${foundList}</span>` : '') +
+            (parsedData.hasLoadedOnce ? '<br>Showing last successfully loaded data.' : '')
+          );
+          if (!parsedData.hasLoadedOnce) render();
+          return;
         }
 
-        // Check all required headers; if Google merged row 1 into table.cols labels, fall back to table.cols
-        let missing = REQUIRED_HEADERS.filter(h => headerMap[h.toLowerCase()] === undefined);
-        let dataStartIndex = 1;
+        const idxProduct = headerIndexMap['product / collection'];
+        const idxColour = headerIndexMap['colourway'];
+        const idxCategory = headerIndexMap['category'];
+        const idxStatus = headerIndexMap['mto/active'];
+        const idxPhoto = headerIndexMap['photo url'];
 
-        if (missing.length > 0 && table.cols && table.cols.length > 0) {
-          const colHeaderMap = {};
-          for (let i = 0; i < table.cols.length; i++) {
-            const label = (table.cols[i].label || '').trim().toLowerCase();
-            if (label && colHeaderMap[label] === undefined) {
-              colHeaderMap[label] = i;
-            }
-          }
-          const colMissing = REQUIRED_HEADERS.filter(h => colHeaderMap[h.toLowerCase()] === undefined);
-          if (colMissing.length === 0) {
-            Object.keys(headerMap).forEach(k => delete headerMap[k]);
-            Object.assign(headerMap, colHeaderMap);
-            missing = [];
-            dataStartIndex = 0; // Row 1 was consumed as labels, so rows[0] is already row 2 data
-          }
-        }
-
-        if (missing.length > 0) {
-          throw new Error(`Missing required header(s) in row 1: ${missing.join(', ')}. Please check the column names exactly.`);
-        }
-
-        const idxSku = headerMap['sku'];
-        const idxProduct = headerMap['product'];
-        const idxColour = headerMap['colourway'];
-        const idxCategory = headerMap['category'];
-        const idxStatus = headerMap['mto/active'];
-        const idxPhoto = headerMap['photo url'];
-
+        // Maps preserving sheet order of first appearance per tab
         const activeMap = new Map();
         const activeList = [];
-        const discontinuedMap = new Map();
-        const discontinuedList = [];
+        const discMap = new Map();
+        const discList = [];
         let unknownStatusCount = 0;
-        let activeColourCount = 0;
-        let discontinuedColourCount = 0;
 
-        // Data starts at row 2
-        for (let r = dataStartIndex; r < table.rows.length; r++) {
+        // Data starts at row 2 (index 1 of table.rows)
+        for (let r = 1; r < table.rows.length; r++) {
           const row = table.rows[r];
-          const rawProduct = getCellValue(row, idxProduct);
+          const cells = (row && Array.isArray(row.c)) ? row.c : [];
+
+          const rawProduct = cellToString(cells[idxProduct]);
           const cleanedName = cleanProductName(rawProduct);
-          if (!cleanedName) continue; // Ignore rows with empty Product
+          if (!cleanedName) continue; // Ignore rows with empty Product / collection
 
-          const rawColour = getCellValue(row, idxColour).trim();
-          const colour = rawColour || 'No colour';
-          const rawCategory = getCellValue(row, idxCategory).trim() || 'Uncategorised';
-          const status = getCellValue(row, idxStatus).trim().toLowerCase();
-          const photoUrl = getCellValue(row, idxPhoto).trim();
-          const sku = getCellValue(row, idxSku).trim();
-          void sku; // Available if needed later
+          const rawColour = cellToString(cells[idxColour]).trim();
+          const colourName = rawColour || 'No colour';
 
-          const productKey = cleanedName.toLowerCase();
+          const rawCategory = cellToString(cells[idxCategory]).trim();
+          const category = rawCategory || 'Uncategorised';
 
-          if (status === 'active' || status === 'mto') {
-            if (!activeMap.has(productKey)) {
-              const prod = {
-                key: productKey,
-                name: cleanedName,
-                category: rawCategory,
-                colours: [],
-                photoUrl: ''
-              };
-              activeMap.set(productKey, prod);
-              activeList.push(prod);
-            }
-            const prod = activeMap.get(productKey);
-            prod.colours.push({ name: colour, isMto: status === 'mto', photoUrl: photoUrl });
-            if (!prod.photoUrl && photoUrl) prod.photoUrl = photoUrl;
-            activeColourCount++;
-          } else if (status === 'discontinued') {
-            if (!discontinuedMap.has(productKey)) {
-              const prod = {
-                key: productKey,
-                name: cleanedName,
-                category: rawCategory,
-                colours: [],
-                photoUrl: ''
-              };
-              discontinuedMap.set(productKey, prod);
-              discontinuedList.push(prod);
-            }
-            const prod = discontinuedMap.get(productKey);
-            prod.colours.push({ name: colour, isMto: false, photoUrl: photoUrl });
-            if (!prod.photoUrl && photoUrl) prod.photoUrl = photoUrl;
-            discontinuedColourCount++;
+          const rawStatus = cellToString(cells[idxStatus]).trim().toLowerCase();
+          const rawPhoto = normalizePhotoUrl(cellToString(cells[idxPhoto]));
+
+          let targetTab = null;
+          let normalizedStatus = '';
+          if (rawStatus === 'active') {
+            targetTab = TAB_ACTIVE;
+            normalizedStatus = 'Active';
+          } else if (rawStatus === 'mto') {
+            targetTab = TAB_ACTIVE;
+            normalizedStatus = 'MTO';
+          } else if (rawStatus === 'discontinued') {
+            targetTab = TAB_DISC;
+            normalizedStatus = 'Discontinued';
           } else {
             unknownStatusCount++;
+            continue;
+          }
+
+          const map = targetTab === TAB_ACTIVE ? activeMap : discMap;
+          const list = targetTab === TAB_ACTIVE ? activeList : discList;
+          const key = cleanedName.toLowerCase();
+
+          let product = map.get(key);
+          if (!product) {
+            product = {
+              key,
+              name: cleanedName,
+              category,
+              colours: [],
+              photoUrl: ''
+            };
+            map.set(key, product);
+            list.push(product);
+          }
+
+          product.colours.push({
+            name: colourName,
+            status: normalizedStatus,
+            photoUrl: rawPhoto
+          });
+
+          // First colour row in that tab that has a photo link
+          if (!product.photoUrl && rawPhoto) {
+            product.photoUrl = rawPhoto;
           }
         }
 
-        return {
-          active: activeList,
-          discontinued: discontinuedList,
-          activeColourCount,
-          discontinuedColourCount,
-          unknownStatusCount
+        parsedData = {
+          [TAB_ACTIVE]: activeList,
+          [TAB_DISC]: discList,
+          unknownStatusCount,
+          hasLoadedOnce: true
         };
+
+        clearError();
+        setSyncStatus('ok', 'Synced');
+        const now = new Date();
+        document.getElementById('last-synced-text').textContent =
+          `Last synced at ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+        render();
       }
 
-      // Sync trigger
-      async function syncNow() {
-        try {
-          const response = await fetchSheetData();
-          const parsed = processGvizResponse(response);
-          state.data = parsed;
-          state.hasLoadedOnce = true;
-          hideError();
-          el.syncStatus.textContent = 'Live';
-          el.lastSynced.textContent = 'Last synced ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-          render();
-        } catch (err) {
-          el.syncStatus.textContent = 'Sync error';
-          showError('Could not update from Google Sheet', err.message || 'Unknown error occurred.');
-          if (!state.hasLoadedOnce) {
-            el.categoriesContainer.innerHTML = `
-              <div class="text-center py-12 text-slate-400 bg-slate-900/40 rounded-2xl border border-slate-800">
-                <p class="text-sm font-medium text-red-300">Unable to load data.</p>
-                <p class="text-xs text-slate-500 mt-1">Check the red banner above for details.</p>
-              </div>`;
-          }
-        } finally {
-          el.btnSync.disabled = false;
-          el.syncIcon.classList.remove('animate-spin');
-        }
+      // --- Counting & Rendering ---
+      function countColours(products) {
+        return products.reduce((sum, p) => sum + p.colours.length, 0);
       }
 
-      // Render entire view
       function render() {
-        // Update tab titles
-        el.tabActive.textContent = `Active & MTO (${state.data.active.length} products, ${state.data.activeColourCount} colours)`;
-        el.tabDiscontinued.textContent = `Discontinued (${state.data.discontinued.length} products, ${state.data.discontinuedColourCount} colours)`;
+        // Unknown status header count
+        document.getElementById('unknown-status-count').textContent = String(parsedData.unknownStatusCount);
 
-        // Update active tab styles
-        if (state.activeTab === 'active') {
-          el.tabActive.className = 'px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap cursor-pointer bg-indigo-600 text-white shadow-sm';
-          el.tabDiscontinued.className = 'px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap cursor-pointer bg-slate-900 text-slate-400 hover:text-slate-200 hover:bg-slate-800 border border-slate-800';
+        // Tab titles with counts
+        const activeProducts = parsedData[TAB_ACTIVE];
+        const discProducts = parsedData[TAB_DISC];
+        const activeBtn = document.getElementById('tab-active-btn');
+        const discBtn = document.getElementById('tab-disc-btn');
+
+        activeBtn.textContent = `${TAB_ACTIVE} (${activeProducts.length} product${activeProducts.length === 1 ? '' : 's'}, ${countColours(activeProducts)} colour${countColours(activeProducts) === 1 ? '' : 's'})`;
+        discBtn.textContent = `${TAB_DISC} (${discProducts.length} product${discProducts.length === 1 ? '' : 's'}, ${countColours(discProducts)} colour${countColours(discProducts) === 1 ? '' : 's'})`;
+
+        if (activeTab === TAB_ACTIVE) {
+          activeBtn.className = 'px-4 py-2.5 rounded-xl text-sm font-semibold transition border shadow-sm cursor-pointer bg-slate-900 text-white border-slate-900';
+          activeBtn.setAttribute('aria-selected', 'true');
+          discBtn.className = 'px-4 py-2.5 rounded-xl text-sm font-semibold transition border cursor-pointer bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
+          discBtn.setAttribute('aria-selected', 'false');
         } else {
-          el.tabDiscontinued.className = 'px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap cursor-pointer bg-indigo-600 text-white shadow-sm';
-          el.tabActive.className = 'px-4 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap cursor-pointer bg-slate-900 text-slate-400 hover:text-slate-200 hover:bg-slate-800 border border-slate-800';
+          discBtn.className = 'px-4 py-2.5 rounded-xl text-sm font-semibold transition border shadow-sm cursor-pointer bg-slate-900 text-white border-slate-900';
+          discBtn.setAttribute('aria-selected', 'true');
+          activeBtn.className = 'px-4 py-2.5 rounded-xl text-sm font-semibold transition border cursor-pointer bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
+          activeBtn.setAttribute('aria-selected', 'false');
         }
 
-        // Unknown status badge
-        if (state.data.unknownStatusCount > 0) {
-          el.unknownBadge.classList.remove('hidden');
-          el.unknownText.textContent = `${state.data.unknownStatusCount} unknown status`;
-        } else {
-          el.unknownBadge.classList.add('hidden');
-        }
-
-        // Current tab products
-        const products = state.activeTab === 'active' ? state.data.active : state.data.discontinued;
-
-        // Decision counts across all products in the active tab
+        // Decision counts for active tab (before search/filter)
+        const currentProducts = parsedData[activeTab];
         let keepCount = 0;
         let dropCount = 0;
         let undecidedCount = 0;
-        products.forEach(p => {
-          const d = getDecision(state.activeTab, p.name);
+
+        currentProducts.forEach((p) => {
+          const d = getDecision(activeTab, p.name);
           if (d === 'Keep') keepCount++;
           else if (d === 'Drop') dropCount++;
           else undecidedCount++;
         });
-        el.countKeep.textContent = keepCount;
-        el.countDrop.textContent = dropCount;
-        el.countUndecided.textContent = undecidedCount;
 
-        // Filter and search
-        const searchTerm = state.search.trim().toLowerCase();
-        const filtered = products.filter(p => {
-          const decision = getDecision(state.activeTab, p.name);
-          if (state.filter !== 'all' && decision !== state.filter) return false;
-          if (!searchTerm) return true;
-          if (p.name.toLowerCase().includes(searchTerm)) return true;
-          return p.colours.some(c => c.name.toLowerCase().includes(searchTerm));
+        document.getElementById('count-keep').textContent = String(keepCount);
+        document.getElementById('count-drop').textContent = String(dropCount);
+        document.getElementById('count-undecided').textContent = String(undecidedCount);
+
+        // Highlight active filter button
+        document.querySelectorAll('.filter-btn').forEach((btn) => {
+          const isSelected = btn.dataset.filter === decisionFilter;
+          btn.className = isSelected
+            ? 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-white text-slate-900 shadow-sm'
+            : 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900';
         });
 
-        // Group by Category, keeping original product order inside each category
-        const catMap = new Map();
-        filtered.forEach(p => {
-          if (!catMap.has(p.category)) catMap.set(p.category, []);
-          catMap.get(p.category).push(p);
+        // Apply search & decision filter
+        const q = searchQuery.trim().toLowerCase();
+        const filteredProducts = currentProducts.filter((p) => {
+          const decision = getDecision(activeTab, p.name);
+          if (decisionFilter === 'Keep' && decision !== 'Keep') return false;
+          if (decisionFilter === 'Drop' && decision !== 'Drop') return false;
+          if (decisionFilter === 'Not decided' && decision !== 'Select') return false;
+
+          if (q) {
+            const nameMatch = p.name.toLowerCase().includes(q);
+            const colourMatch = p.colours.some((c) => c.name.toLowerCase().includes(q));
+            if (!nameMatch && !colourMatch) return false;
+          }
+          return true;
         });
 
-        // Sort categories A to Z
-        const sortedCategories = Array.from(catMap.keys()).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+        const container = document.getElementById('categories-container');
 
-        if (sortedCategories.length === 0) {
-          el.categoriesContainer.innerHTML = `
-            <div class="text-center py-14 text-slate-400 bg-slate-900/40 rounded-2xl border border-slate-800">
-              <p class="text-sm font-medium">No products match the current filter or search.</p>
-            </div>`;
+        if (!parsedData.hasLoadedOnce) {
+          container.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-10 text-center text-slate-500 text-sm">Waiting for data from Google Sheet...</div>`;
           return;
         }
 
-        const html = sortedCategories.map(cat => {
-          const items = catMap.get(cat);
-          const isCollapsed = state.collapsedCategories.has(`${state.activeTab}::${cat}`);
-          const rowsHtml = items.map(p => {
-            const decision = getDecision(state.activeTab, p.name);
-            const selectedColour = getSelectedColour(state.activeTab, p.name);
-            const matchedColour = selectedColour !== 'All colours'
-              ? p.colours.find(c => c.name === selectedColour && c.photoUrl)
-              : null;
-            const displayPhotoUrl = matchedColour ? matchedColour.photoUrl : p.photoUrl;
+        if (filteredProducts.length === 0) {
+          container.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-10 text-center text-slate-500 text-sm">No products match the current tab, search, or filter.</div>`;
+          return;
+        }
 
-            const borderClass = decision === 'Keep'
-              ? 'border-l-4 border-l-emerald-500 border-y-slate-800 border-r-slate-800 bg-emerald-950/10'
-              : decision === 'Drop'
-                ? 'border-l-4 border-l-rose-500 border-y-slate-800 border-r-slate-800 bg-rose-950/10'
-                : 'border-l-4 border-l-transparent border-y-slate-800 border-r-slate-800 bg-slate-900/60';
+        // Group by Category (preserving sheet order of products inside each category)
+        const categoryMap = new Map();
+        filteredProducts.forEach((p) => {
+          if (!categoryMap.has(p.category)) {
+            categoryMap.set(p.category, []);
+          }
+          categoryMap.get(p.category).push(p);
+        });
 
-            const imgHtml = displayPhotoUrl
-              ? `<button type="button" class="lightbox-trigger shrink-0 w-14 h-14 rounded-xl overflow-hidden bg-slate-800 border border-slate-700 hover:border-indigo-400 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500" data-url="${escapeHtml(displayPhotoUrl)}" data-name="${escapeHtml(p.name)}" title="Click to enlarge">
-                   <img src="${escapeHtml(displayPhotoUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-                   <div style="display:none;" class="w-full h-full items-center justify-center bg-slate-800 text-slate-400 text-xs font-bold">${escapeHtml(getInitials(p.name))}</div>
-                 </button>`
-              : `<div class="shrink-0 w-14 h-14 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400 text-xs font-bold select-none" title="No photo URL">${escapeHtml(getInitials(p.name))}</div>`;
+        // Sort categories A to Z
+        const sortedCategories = Array.from(categoryMap.keys()).sort((a, b) =>
+          a.localeCompare(b, undefined, { sensitivity: 'base' })
+        );
 
-            const coloursHtml = p.colours.map(c => {
-              const mtoBadge = (state.activeTab === 'active' && c.isMto)
-                ? `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide bg-amber-500/20 text-amber-300 border border-amber-500/40">MTO</span>`
-                : '';
-              return `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700">${escapeHtml(c.name)}${mtoBadge}</span>`;
-            }).join('');
+        const fragment = document.createDocumentFragment();
 
-            const colourOptionsHtml = `<option value="All colours" ${selectedColour === 'All colours' ? 'selected' : ''}>All colours</option>` +
-              p.colours.map(c => {
-                const label = (state.activeTab === 'active' && c.isMto) ? `${c.name} (MTO)` : c.name;
-                return `<option value="${escapeHtml(c.name)}" ${selectedColour === c.name ? 'selected' : ''}>${escapeHtml(label)}</option>`;
-              }).join('');
+        sortedCategories.forEach((category) => {
+          const products = categoryMap.get(category);
+          const collapseKey = `${activeTab}::${category}`;
+          const isCollapsed = collapsedCategories.has(collapseKey);
 
-            return `
-              <div class="grid grid-cols-1 md:grid-cols-[auto_minmax(180px,1.2fr)_2fr_auto_auto] gap-3 md:gap-4 items-center p-4 border-t ${borderClass} hover:bg-slate-800/40 transition">
-                <!-- 1. Product Picture -->
-                <div class="flex items-center gap-3 md:block">
-                  ${imgHtml}
-                  <span class="md:hidden font-semibold text-sm text-white leading-snug">${escapeHtml(p.name)}</span>
-                </div>
+          const section = document.createElement('section');
+          section.className = `bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden ${isCollapsed ? 'category-collapsed' : ''}`;
 
-                <!-- 2. Product Name (desktop) -->
-                <div class="hidden md:block font-semibold text-sm text-white leading-snug">
-                  ${escapeHtml(p.name)}
-                </div>
-
-                <!-- 3. Colours -->
-                <div class="flex flex-wrap gap-1.5">
-                  ${coloursHtml}
-                </div>
-
-                <!-- 4. Colour Dropdown -->
-                <div class="flex items-center justify-end md:justify-center">
-                  <select class="colour-select w-full sm:w-40 px-3 py-2 rounded-xl text-xs font-medium border bg-slate-950 border-slate-700 text-slate-200 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500" data-product="${escapeHtml(p.name)}" aria-label="Select colour for ${escapeHtml(p.name)}">
-                    ${colourOptionsHtml}
-                  </select>
-                </div>
-
-                <!-- 5. Keep / Drop Dropdown -->
-                <div class="flex items-center justify-end md:justify-center">
-                  <select class="decision-select w-full sm:w-32 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
-                    decision === 'Keep'
-                      ? 'bg-emerald-950/60 border-emerald-500/60 text-emerald-200'
-                      : decision === 'Drop'
-                        ? 'bg-rose-950/60 border-rose-500/60 text-rose-200'
-                        : 'bg-slate-950 border-slate-700 text-slate-200'
-                  }" data-product="${escapeHtml(p.name)}" aria-label="Decision for ${escapeHtml(p.name)}">
-                    <option value="Select" ${decision === 'Select' ? 'selected' : ''}>Select</option>
-                    <option value="Keep" ${decision === 'Keep' ? 'selected' : ''}>Keep</option>
-                    <option value="Drop" ${decision === 'Drop' ? 'selected' : ''}>Drop</option>
-                  </select>
-                </div>
-              </div>
-            `;
-          }).join('');
-
-          return `
-            <section class="rounded-2xl border border-slate-800 bg-slate-900/50 overflow-hidden shadow-sm">
-              <button type="button" class="category-toggle w-full flex items-center justify-between px-5 py-3.5 bg-slate-900 hover:bg-slate-800/80 transition cursor-pointer text-left" data-category="${escapeHtml(cat)}">
-                <div class="flex items-center gap-2.5">
-                  <svg class="w-4 h-4 text-slate-400 transition-transform ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                  </svg>
-                  <h2 class="text-sm sm:text-base font-bold text-white">${escapeHtml(cat)}</h2>
-                  <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">${items.length}</span>
-                </div>
-              </button>
-              <div class="${isCollapsed ? 'hidden' : ''}">
-                ${rowsHtml}
-              </div>
-            </section>
+          const headerBtn = document.createElement('button');
+          headerBtn.type = 'button';
+          headerBtn.className = 'w-full flex items-center justify-between px-4 sm:px-5 py-3.5 bg-slate-50 hover:bg-slate-100/80 border-b border-slate-200 text-left transition cursor-pointer';
+          headerBtn.innerHTML = `
+            <div class="flex items-center gap-2.5">
+              <svg class="category-chevron w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+              <span class="font-semibold text-slate-900 text-sm sm:text-base">${escapeHtml(category)}</span>
+              <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700">${products.length}</span>
+            </div>
           `;
-        }).join('');
-
-        el.categoriesContainer.innerHTML = html;
-      }
-      // Build export rows (Tab, Category, Product, Colours, Selected Colour, Decision)
-      function buildExportRows() {
-        const headers = ['Tab', 'Category', 'Product', 'Colours', 'Selected Colour', 'Decision'];
-        const rows = [headers];
-        const addTab = (tabKey, tabLabel, list) => {
-          list.forEach(p => {
-            const coloursStr = p.colours.map(c => c.isMto && tabKey === 'active' ? `${c.name} (MTO)` : c.name).join(', ');
-            const selectedColour = getSelectedColour(tabKey, p.name);
-            const decision = getDecision(tabKey, p.name);
-            rows.push([tabLabel, p.category, p.name, coloursStr, selectedColour, decision]);
+          headerBtn.addEventListener('click', () => {
+            if (collapsedCategories.has(collapseKey)) {
+              collapsedCategories.delete(collapseKey);
+            } else {
+              collapsedCategories.add(collapseKey);
+            }
+            render();
           });
-        };
-        addTab('active', 'Active & MTO', state.data.active);
-        addTab('discontinued', 'Discontinued', state.data.discontinued);
+
+          section.appendChild(headerBtn);
+
+          if (!isCollapsed) {
+            const listWrap = document.createElement('div');
+            listWrap.className = 'divide-y divide-slate-100 p-2 sm:p-3 space-y-2';
+
+            products.forEach((p) => {
+              const decision = getDecision(activeTab, p.name);
+              const row = document.createElement('div');
+              row.dataset.productKey = p.key;
+
+              // Border colour strictly green for Keep, red for Drop, neutral for Select
+              let borderClass = 'border border-slate-200 bg-white';
+              if (decision === 'Keep') borderClass = 'border-2 border-emerald-500 bg-emerald-50/20';
+              else if (decision === 'Drop') borderClass = 'border-2 border-rose-500 bg-rose-50/20';
+
+              row.className = `rounded-xl p-3 sm:p-3.5 transition ${borderClass} flex flex-col md:flex-row md:items-center gap-3 md:gap-4`;
+
+              // Column 1: Picture or initials placeholder
+              const imgWrap = document.createElement('div');
+              imgWrap.className = 'shrink-0';
+              if (p.photoUrl) {
+                const imgBtn = document.createElement('button');
+                imgBtn.type = 'button';
+                imgBtn.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center hover:ring-2 hover:ring-slate-900 transition cursor-pointer';
+                imgBtn.title = 'Click to enlarge';
+
+                const img = document.createElement('img');
+                img.src = p.photoUrl;
+                img.alt = p.name;
+                img.loading = 'lazy';
+                img.referrerPolicy = 'no-referrer';
+                img.className = 'w-full h-full object-cover';
+                img.onerror = function () {
+                  imgBtn.replaceChildren(createInitialsPlaceholder(p.name));
+                };
+
+                imgBtn.appendChild(img);
+                imgBtn.addEventListener('click', () => openLightbox(p.photoUrl, p.name));
+                imgWrap.appendChild(imgBtn);
+              } else {
+                imgWrap.appendChild(createInitialsPlaceholder(p.name));
+              }
+
+              // Column 2: Product name
+              const nameWrap = document.createElement('div');
+              nameWrap.className = 'md:w-56 lg:w-64 shrink-0 font-semibold text-sm sm:text-base text-slate-900 leading-snug';
+              nameWrap.textContent = p.name;
+
+              // Column 3: Colours as small chips (with MTO badge in tab 1)
+              const coloursWrap = document.createElement('div');
+              coloursWrap.className = 'flex-1 flex flex-wrap gap-1.5';
+              p.colours.forEach((c) => {
+                const chip = document.createElement('span');
+                chip.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200';
+                const label = document.createElement('span');
+                label.textContent = c.name;
+                chip.appendChild(label);
+
+                if (activeTab === TAB_ACTIVE && c.status === 'MTO') {
+                  const badge = document.createElement('span');
+                  badge.className = 'ml-0.5 px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold uppercase tracking-wide';
+                  badge.textContent = 'MTO';
+                  chip.appendChild(badge);
+                }
+
+                coloursWrap.appendChild(chip);
+              });
+
+              // Column 4: Keep / Drop dropdown (last column, after colours)
+              const actionWrap = document.createElement('div');
+              actionWrap.className = 'shrink-0 md:w-36 flex md:justify-end';
+              const select = document.createElement('select');
+              select.className = 'w-full md:w-32 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900 cursor-pointer';
+              select.setAttribute('aria-label', `Keep or Drop decision for ${p.name}`);
+              ['Select', 'Keep', 'Drop'].forEach((optVal) => {
+                const opt = document.createElement('option');
+                opt.value = optVal;
+                opt.textContent = optVal;
+                if (decision === optVal) opt.selected = true;
+                select.appendChild(opt);
+              });
+
+              select.addEventListener('change', (e) => {
+                setDecision(activeTab, p.name, e.target.value);
+                render();
+              });
+
+              actionWrap.appendChild(select);
+
+              row.appendChild(imgWrap);
+              row.appendChild(nameWrap);
+              row.appendChild(coloursWrap);
+              row.appendChild(actionWrap);
+              listWrap.appendChild(row);
+            });
+
+            section.appendChild(listWrap);
+          }
+
+          fragment.appendChild(section);
+        });
+
+        container.replaceChildren(fragment);
+      }
+
+      function createInitialsPlaceholder(name) {
+        const div = document.createElement('div');
+        div.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-slate-200 border border-slate-300 text-slate-600 font-bold text-base sm:text-lg flex items-center justify-center select-none';
+        div.textContent = getInitials(name);
+        return div;
+      }
+
+      // --- Lightbox ---
+      function openLightbox(url, caption) {
+        const modal = document.getElementById('lightbox-modal');
+        const img = document.getElementById('lightbox-img');
+        const cap = document.getElementById('lightbox-caption');
+        img.referrerPolicy = 'no-referrer';
+        img.src = url;
+        img.alt = caption;
+        cap.textContent = caption;
+        modal.classList.remove('hidden');
+      }
+
+      function closeLightbox() {
+        const modal = document.getElementById('lightbox-modal');
+        modal.classList.add('hidden');
+        document.getElementById('lightbox-img').src = '';
+      }
+
+      // --- Export Helpers (CSV & TSV Clipboard) ---
+      function buildExportRows() {
+        const headers = ['Tab', 'Category', 'Product', 'Colours', 'Decision'];
+        const rows = [headers];
+
+        [TAB_ACTIVE, TAB_DISC].forEach((tabName) => {
+          const products = parsedData[tabName].slice();
+          // Sort by category A-Z while preserving sheet order within each category
+          products.sort((a, b) => a.category.localeCompare(b.category, undefined, { sensitivity: 'base' }));
+
+          products.forEach((p) => {
+            const coloursStr = p.colours
+              .map((c) => (tabName === TAB_ACTIVE && c.status === 'MTO' ? `${c.name} (MTO)` : c.name))
+              .join(', ');
+            const decision = getDecision(tabName, p.name);
+            rows.push([
+              tabName,
+              p.category,
+              p.name,
+              coloursStr,
+              decision === 'Select' ? 'Not decided' : decision
+            ]);
+          });
+        });
+
         return rows;
       }
 
-      function escapeCsvField(field) {
-        const str = String(field);
-        if (/[",\r\n]/.test(str)) {
-          return `"${str.replace(/"/g, '""')}"`;
+      function csvEscape(value) {
+        const s = String(value ?? '');
+        if (/[",\r\n]/.test(s)) {
+          return '"' + s.replace(/"/g, '""') + '"';
         }
-        return str;
+        return s;
       }
 
-      function downloadCsv() {
+      function downloadCSV() {
         const rows = buildExportRows();
-        const csv = rows.map(r => r.map(escapeCsvField).join(',')).join('\r\n');
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const csvContent = rows.map((r) => r.map(csvEscape).join(',')).join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `product-decisions-${new Date().toISOString().slice(0, 10)}.csv`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `product-decisions-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
         URL.revokeObjectURL(url);
         showToast('CSV downloaded');
       }
 
-      function copyTsvToClipboard() {
+      function copyTSVToClipboard() {
         const rows = buildExportRows();
-        const tsv = rows.map(r => r.map(c => String(c).replace(/[\t\r\n]+/g, ' ')).join('\t')).join('\n');
+        const tsv = rows
+          .map((r) => r.map((cell) => String(cell ?? '').replace(/[\t\r\n]+/g, ' ')).join('\t'))
+          .join('\n');
+
         const textarea = document.createElement('textarea');
         textarea.value = tsv;
+        textarea.setAttribute('readonly', '');
         textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
+        textarea.style.left = '-9999px';
         document.body.appendChild(textarea);
         textarea.select();
+
+        let copied = false;
         try {
-          const ok = document.execCommand('copy');
-          showToast(ok ? 'Copied! Paste directly into Google Sheets.' : 'Could not copy to clipboard.');
-        } catch (e) {
-          showToast('Copy failed in this browser.');
+          copied = document.execCommand('copy');
+        } catch (err) {
+          copied = false;
         }
         document.body.removeChild(textarea);
+
+        if (copied) {
+          const label = document.getElementById('copy-tsv-label');
+          const original = label.textContent;
+          label.textContent = 'Copied!';
+          showToast('Copied tab-separated rows for Google Sheets');
+          setTimeout(() => { label.textContent = original; }, 2000);
+        } else {
+          showToast('Copy failed — please use Download CSV instead');
+        }
       }
 
-      // Event Listeners
-      el.btnDismissError.addEventListener('click', hideError);
-      el.btnSync.addEventListener('click', syncNow);
-
-      el.tabActive.addEventListener('click', () => {
-        state.activeTab = 'active';
-        render();
-      });
-
-      el.tabDiscontinued.addEventListener('click', () => {
-        state.activeTab = 'discontinued';
-        render();
-      });
-
-      document.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.filter = btn.dataset.filter;
-          document.querySelectorAll('.filter-btn').forEach(b => {
-            b.className = b === btn
-              ? 'filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer bg-indigo-600 text-white'
-              : 'filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700';
-          });
+      // --- Event Wiring ---
+      function initEvents() {
+        document.getElementById('tab-active-btn').addEventListener('click', () => {
+          activeTab = TAB_ACTIVE;
           render();
         });
-      });
-
-      el.searchInput.addEventListener('input', (e) => {
-        state.search = e.target.value;
-        render();
-      });
-
-      el.btnExportCsv.addEventListener('click', downloadCsv);
-      el.btnCopyTsv.addEventListener('click', copyTsvToClipboard);
-
-      // Event delegation for categories container (accordion, decision dropdown, lightbox)
-      el.categoriesContainer.addEventListener('click', (e) => {
-        const catBtn = e.target.closest('.category-toggle');
-        if (catBtn) {
-          const key = `${state.activeTab}::${catBtn.dataset.category}`;
-          if (state.collapsedCategories.has(key)) state.collapsedCategories.delete(key);
-          else state.collapsedCategories.add(key);
+        document.getElementById('tab-disc-btn').addEventListener('click', () => {
+          activeTab = TAB_DISC;
           render();
-          return;
-        }
+        });
 
-        const lightboxBtn = e.target.closest('.lightbox-trigger');
-        if (lightboxBtn) {
-          el.lightboxImg.src = lightboxBtn.dataset.url;
-          el.lightboxCaption.textContent = lightboxBtn.dataset.name;
-          el.lightboxModal.classList.remove('hidden');
-          el.lightboxModal.classList.add('flex');
-        }
-      });
+        document.querySelectorAll('.filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            decisionFilter = btn.dataset.filter;
+            render();
+          });
+        });
 
-      el.categoriesContainer.addEventListener('change', (e) => {
-        const colourSelect = e.target.closest('.colour-select');
-        if (colourSelect) {
-          setSelectedColour(state.activeTab, colourSelect.dataset.product, colourSelect.value);
+        document.getElementById('search-input').addEventListener('input', (e) => {
+          searchQuery = e.target.value;
           render();
-          return;
-        }
-        const select = e.target.closest('.decision-select');
-        if (!select) return;
-        setDecision(state.activeTab, select.dataset.product, select.value);
-        render();
-      });
+        });
 
-      // Settings modal
-      function openSettings() {
-        el.inputSheetUrl.value = state.sheetUrl;
-        el.inputSheetTab.value = state.sheetTab;
-        el.settingsModal.classList.remove('hidden');
-        el.settingsModal.classList.add('flex');
-      }
+        document.getElementById('sync-now-btn').addEventListener('click', () => {
+          fetchSheetJSONP();
+        });
 
-      function closeSettings() {
-        el.settingsModal.classList.add('hidden');
-        el.settingsModal.classList.remove('flex');
-      }
+        document.getElementById('download-csv-btn').addEventListener('click', downloadCSV);
+        document.getElementById('copy-tsv-btn').addEventListener('click', copyTSVToClipboard);
 
-      el.btnSettings.addEventListener('click', openSettings);
-      el.btnCloseSettings.addEventListener('click', closeSettings);
-      el.btnCancelSettings.addEventListener('click', closeSettings);
-      el.settingsModal.addEventListener('click', (e) => {
-        if (e.target === el.settingsModal) closeSettings();
-      });
+        // Settings modal
+        const settingsModal = document.getElementById('settings-modal');
+        const openSettings = () => {
+          document.getElementById('setting-sheet-url').value = settings.sheetInput;
+          document.getElementById('setting-tab-name').value = settings.tabName;
+          settingsModal.classList.remove('hidden');
+        };
+        const closeSettings = () => settingsModal.classList.add('hidden');
 
-      el.settingsForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        state.sheetUrl = el.inputSheetUrl.value.trim() || DEFAULT_SHEET_URL;
-        state.sheetTab = el.inputSheetTab.value.trim();
-        safeStorage.set('prd_sheet_url', state.sheetUrl);
-        safeStorage.set('prd_sheet_tab', state.sheetTab);
-        closeSettings();
-        syncNow();
-      });
+        document.getElementById('open-settings-btn').addEventListener('click', openSettings);
+        document.getElementById('close-settings-btn').addEventListener('click', closeSettings);
+        document.getElementById('cancel-settings-btn').addEventListener('click', closeSettings);
+        settingsModal.addEventListener('click', (e) => {
+          if (e.target === settingsModal) closeSettings();
+        });
 
-      // Lightbox modal
-      function closeLightbox() {
-        el.lightboxModal.classList.add('hidden');
-        el.lightboxModal.classList.remove('flex');
-        el.lightboxImg.src = '';
-      }
-
-      el.btnCloseLightbox.addEventListener('click', closeLightbox);
-      el.lightboxModal.addEventListener('click', (e) => {
-        if (e.target === el.lightboxModal) closeLightbox();
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          closeLightbox();
+        document.getElementById('settings-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const urlVal = document.getElementById('setting-sheet-url').value.trim();
+          const tabVal = document.getElementById('setting-tab-name').value.trim();
+          if (!urlVal) return;
+          settings.sheetInput = urlVal;
+          settings.tabName = tabVal;
+          saveSettings();
           closeSettings();
-        }
-      });
+          fetchSheetJSONP();
+        });
 
-      // Initial load & 60s auto-refresh
-      syncNow();
-      state.refreshTimer = setInterval(syncNow, AUTO_REFRESH_MS);
+        // Lightbox modal
+        const lightboxModal = document.getElementById('lightbox-modal');
+        document.getElementById('close-lightbox-btn').addEventListener('click', closeLightbox);
+        lightboxModal.addEventListener('click', (e) => {
+          if (e.target === lightboxModal) closeLightbox();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeLightbox();
+            closeSettings();
+          }
+        });
+      }
+
+      // --- Boot ---
+      loadSettings();
+      initEvents();
+      fetchSheetJSONP();
+      autoRefreshTimer = setInterval(fetchSheetJSONP, AUTO_REFRESH_MS);
     })();
   </script>
 </body>
